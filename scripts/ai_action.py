@@ -119,7 +119,7 @@ def generate_ai_insight():
         """
         cursor.execute(insert_query, (
             target_date_str,
-            parsed_json.get("risk_analysis", ""),      #dikkat burada json icinden ulasmak icin get kullandik
+            parsed_json.get("risk_analysis", ""),      
             parsed_json.get("urgent_action", ""),
             parsed_json.get("hidden_opportunity", "")
         ))
