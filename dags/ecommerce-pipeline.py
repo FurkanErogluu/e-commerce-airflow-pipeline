@@ -67,7 +67,6 @@ def ecommerce_pipeline():
     @task
     def advance_simulation_date():
         current_date_str = Variable.get("SIMULASYON_TARIHI", default_var="2010-12-01")
-        #Bu sekilde tarih kisminda herhangi bir yanlislik yasanmiyormus!
         current_date = pd.to_datetime(current_date_str)
         next_date = current_date + pd.Timedelta(days=1)
         next_date_str = next_date.strftime("%Y-%m-%d")

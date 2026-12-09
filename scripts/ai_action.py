@@ -28,7 +28,7 @@ def generate_ai_insight():
             WHERE target_date = %s
             """, (target_date_str,))
 
-        row = cursor.fetchone()
+        row = cursor.fetchone() #cursor.fetchall() kullanilirsa row[][] seklinde yazilmaliydi.
         if not row:
             print(f"Uyarı: {target_date_str} tarihi için KPI verisi bulunamadı. AI analizi atlanıyor.")
             return
@@ -40,13 +40,17 @@ def generate_ai_insight():
             "Toplam_Siparis": row[1],
             "Tekil_Musteri": row[2],
             "Ortalama_Sepet_Tutari": float(row[3]),
-            "En_Iyi_Urunler": row[4],     #JSONB kolonlarini psycopg2, otomatik dict haline getirdi
+            "En_Iyi_Urunler": row[4],     #[{"product_name": "Product A", "revenue": 1000.0}, {product_name": "Product B", "revenue": 1500.0}...]
             "En_Iyi_Ulkeler": row[5],
             "Musteri_Segmentleri": row[6],
             "Saatlik_Satislar": row[7]
         }
+        """
+        Bu kisimda en iyi urunler, ulkeler ve saatlik satislar list formatinda(list icinde dict) iken musteri segmentleri kismi dict formatinda
 
-        # dumps: dicti -> json stringe ceviriyor bu sayede turkce karakterler bozulmadan kaliyor
+        """
+
+        # dumps: dicti -> json stringe ceviriyor bu sayede turkce karakterler bozulmadan kaliyor, ensure_ascii=False ayni kalmasini saglar!
         veri_metni = json.dumps(kpi_data, ensure_ascii=False, indent=2)
 
     except Exception as e:
@@ -97,7 +101,7 @@ def generate_ai_insight():
 
     print("5. Sonuclar PostgreSQL Veri tabanina (ai_insight) Kaydediliyor...")
     try:
-        parsed_json = json.loads(temiz_json_metni)
+        parsed_json = json.loads(temiz_json_metni) #burada parsed_json bir sozluktur (jsondan cozumlenen)
 
         conn = psycopg2.connect(**DB_CONFIG)
         cursor = conn.cursor()
@@ -115,7 +119,7 @@ def generate_ai_insight():
         """
         cursor.execute(insert_query, (
             target_date_str,
-            parsed_json.get("risk_analysis", ""),
+            parsed_json.get("risk_analysis", ""),      
             parsed_json.get("urgent_action", ""),
             parsed_json.get("hidden_opportunity", "")
         ))

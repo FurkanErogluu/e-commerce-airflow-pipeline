@@ -51,6 +51,7 @@ def check_and_alert():
             yesterday_data = records[1]
             yesterday_rev = float(yesterday_data["total_revenue"])
 
+            #0 a bolme hatasini onlemek
             if yesterday_rev > 0:
                 change_rate = ((today_rev - yesterday_rev) / yesterday_rev) *100
 
@@ -66,9 +67,9 @@ def check_and_alert():
 
                 elif change_rate <= -50:
                     alert_message = (
-                        f"⚠️ *ANOMALİ: Satışlarda Sert Düşüş* ⚠️\n\n"
-                        f"📅 *Tarih:* {target_date_str}\n"
-                        f"📉 *Düşüş Oranı:* %{abs(change_rate):.1f}\n\n"
+                        f" *ANOMALİ: Satışlarda Sert Düşüş* \n\n"
+                        f" *Tarih:* {target_date_str}\n"
+                        f" *Düşüş Oranı:* %{abs(change_rate):.1f}\n\n"
                         f"Dün: £{yesterday_rev:.2f}\n"
                         f"Bugün: £{today_rev:.2f}\n\n"
                         f"Satışlarda dramatik bir çakılma var. Pazar veya stok durumunu inceleyin."
@@ -83,9 +84,12 @@ def check_and_alert():
                 "text": alert_message,
                 "parse_mode": "Markdown"
             }
+            #requests kutuphanesi, python dictionarysini otomatik JSON formatina ceviriyor(json.dumps(payload) yazilmasina gerek kalmaz)) 
             response = requests.post(url, json=payload)
             res_data = response.json()
+            #res_data dictionary formatinda oluyor ve res_data.get("ok") ile res_data["result"]["message_id"] sonuclarina ulasilabiliyor
 
+            
             if response.status_code == 200 and res_data.get("ok"):
                 print("✅ Telegram mesajı başarıyla teslim edildi.")
             else:

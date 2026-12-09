@@ -20,7 +20,7 @@ def clean_and_summarize_data():
     print(f"\n--->Aktif oldugu dusunulen gun: {target_date} ")
 
     print('Ham veri okunuyor')
-    df = pd.read_csv(raw_data_path, encoding='unicode_escape') #encoding = e ticaret verilerindeki ozel hatalari onlermis
+    df = pd.read_csv(raw_data_path, encoding='unicode_escape') #encoding = e ticaret verilerindeki ozel hatalari onler(ornegin euro isareti gibi)
 
     print('Kalite kontrolu ve Zenginlestirme yapiliyor')
     df['InvoiceDatetime'] = pd.to_datetime(df['InvoiceDate'])
@@ -43,7 +43,8 @@ def clean_and_summarize_data():
 
 
     """
-    bu kisimda oncekine gore float int gibi degerlerinin eklenme sebebi vtye kaydederken sikinti yasamamak
+    ASAGIDAKI KODLAR ICIN:
+    bu kisimda oncekine gore float int gibi degerlerinin eklenme sebebi vtye kaydederken sikinti yasamamak(kolaylik saglamasi)
     total_revenue = daily_df['Net_Revenue'].sum() ------> numpy.float64   dondururdu
     """
     print('2. Detayli Analiz Gunluk Olarak Hesaplaniyor...')
@@ -61,7 +62,7 @@ def clean_and_summarize_data():
         Satis_Adedi=('Quantity', 'sum'),
     ).sort_values(by='Urun_Cirosu', ascending=False).head(5).reset_index() #yeni olusturdugu kolon isminden sortlama yapiyor
     # PostgreSQL JSONB için df->list of dict -> json
-    top_products_json = json.dumps(top_products.to_dict(orient='records'))
+    top_products_json = json.dumps(top_products.to_dict(orient='records')) #orient='records' => olusuan dfdeki her bir satir icin bu islemin yapilmasini sagliyor
 
 
     #saatlik siparis sayisi
@@ -72,23 +73,28 @@ def clean_and_summarize_data():
 
 
     #top ulke ilk 5
+    # !! BURADAKI RESET INDEX KULLANMAMAMIZIN SEBEBI JSON FORMATINA DONUSTURME ISLEMINDE ULKE ISMININ KEY OLARAK KALMASINI SAGLAMAK
     top_countries = daily_df.groupby('Country').agg(
         Ulke_Cirosu = ('Net_Revenue', 'sum'),
         Ulke_Siparis_Sayisi=('InvoiceNo', 'nunique')
     ).sort_values(by = 'Ulke_Cirosu', ascending=False).head(5).reset_index()
     top_countries_json = json.dumps(top_countries.to_dict(orient='records'))
+    
 
 
-
+    #DIKKAT BURADA ilk JSON.DUMBS KULLANMADIK !
     # RFM analizi, geçmişten bugüne (target_date) kadar olan tüm verilerle yapılır, reset_index() kullanmadik!
     print('3. Kümülatif RFM Segmentasyonu Hesaplanıyor...')
-    snapshot_date = target_date + pd.Timedelta(days=1)
+    snapshot_date = target_date + pd.Timedelta(days=1) #target_date + 1 gun ekledik ki recency 0 olmasin 
     rfm = historical_df.groupby('CustomerID').agg(
         Recency=('InvoiceDate', lambda x: (snapshot_date - x.max()).days),
         Frequency=('InvoiceNo', 'nunique'),
         Monetary=('Net_Revenue', 'sum')
     )
     """
+    recency: son siparis tarihinden bugune kadar gecen gun sayisi
+    frequency: musteri kac farkli siparis vermis
+    monetary: musteri toplam ne kadar harcadi
     rfm segment rf score hesaplamasinda ilk denedigim yontem ===> qcut hesabi verisetinin baslangic tarihlerini 
     ifade edemeyecekti, 
     Bu nedenle e ticaret icin sabit zaman ve frekans ayarlari belirleyip cesitli durumlarda tepkilerini manuel
@@ -168,7 +174,7 @@ def clean_and_summarize_data():
                     rfm_segments = EXCLUDED.rfm_segments,
                     hourly_sales = EXCLUDED.hourly_sales;
             """
-
+        #Burada da hesapladigimiz degerleri sirasiyla ilgili yerlere ekliyoruz.
         cursor.execute(insert_query, (
             target_date_str, total_revenue, total_orders, total_customers, aov, top_products_json,top_countries_json,
             rfm_json, hourly_sales_json
