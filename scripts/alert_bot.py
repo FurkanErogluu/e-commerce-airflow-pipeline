@@ -42,8 +42,8 @@ def check_and_alert():
 
         if today_rev == 0:
             alert_message = (
-                f" *BİLGİLENDİRME: İşlemsiz Gün* \n\n"
-                f" *Tarih:* {target_date_str}\n\n"
+                f"*BİLGİLENDİRME: İşlemsiz Gün* \n\n"
+                f"*Tarih:* {target_date_str}\n\n"
                 f"Bugün herhangi bir sipariş veya ciro kaydı bulunamadı (Hafta sonu veya resmi tatil). Veri boru hattı sorunsuz çalıştı ve günü pas geçti."
             )
 
@@ -57,9 +57,9 @@ def check_and_alert():
 
                 if change_rate >= 50:
                     alert_message = (
-                        f" *GÜNLÜK REKOR: Satışlar Patladı!* \n\n"
-                        f" *Tarih:* {target_date_str}\n"
-                        f" *Büyüme Oranı:* %{change_rate:.1f}\n\n"
+                        f"*GÜNLÜK REKOR: Satışlar Patladı!* \n\n"
+                        f"*Tarih:* {target_date_str}\n"
+                        f"*Büyüme Oranı:* %{change_rate:.1f}\n\n"
                         f"Dün: £{yesterday_rev:.2f}\n"
                         f"Bugün: £{today_rev:.2f}\n\n"
                         f"Harika bir gün! Bu ivmeyi sağlayan kampanyaları veya en çok satan ürünleri panelden kontrol edin."
@@ -67,9 +67,9 @@ def check_and_alert():
 
                 elif change_rate <= -50:
                     alert_message = (
-                        f" *ANOMALİ: Satışlarda Sert Düşüş* \n\n"
-                        f" *Tarih:* {target_date_str}\n"
-                        f" *Düşüş Oranı:* %{abs(change_rate):.1f}\n\n"
+                        f"*ANOMALİ: Satışlarda Sert Düşüş* \n\n"
+                        f"*Tarih:* {target_date_str}\n"
+                        f"*Düşüş Oranı:* %{abs(change_rate):.1f}\n\n"
                         f"Dün: £{yesterday_rev:.2f}\n"
                         f"Bugün: £{today_rev:.2f}\n\n"
                         f"Satışlarda dramatik bir çakılma var. Pazar veya stok durumunu inceleyin."
@@ -89,11 +89,11 @@ def check_and_alert():
             res_data = response.json()
             #res_data dictionary formatinda oluyor ve res_data.get("ok") ile res_data["result"]["message_id"] sonuclarina ulasilabiliyor
 
-            
+
             if response.status_code == 200 and res_data.get("ok"):
-                print("✅ Telegram mesajı başarıyla teslim edildi.")
+                print("Telegram mesajı başarıyla teslim edildi.")
             else:
-                print(f"❌ Telegram API Hatası: Status {response.status_code} | Yanıt: {res_data}")
+                print(f"Telegram API Hatası: Status {response.status_code} | Yanıt: {res_data}")
 
         else:
             print("Standart bir gun ekstra bildirim gonderilmedi.")
