@@ -63,7 +63,7 @@ def clean_and_summarize_data():
     ).sort_values(by='Urun_Cirosu', ascending=False).head(5).reset_index() #yeni olusturdugu kolon isminden sortlama yapiyor
     # PostgreSQL JSONB için df->list of dict -> json
     top_products_json = json.dumps(top_products.to_dict(orient='records')) #orient='records' => olusuan dfdeki her bir satir icin bu islemin yapilmasini sagliyor
-
+    #orient="records" kisminda sira da onemli o ise de yariyor
 
     #saatlik siparis sayisi
     hourly_sales = daily_df.groupby('InvoiceHour').agg(

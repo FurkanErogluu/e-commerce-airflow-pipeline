@@ -59,7 +59,7 @@ services:
       - airflow-init
 
   backend-api:
-    build: ./api
+    build: ./api #api klasorundeki dockerfile a gore paketi hazirla
     ports:
       - "8000:8000"
     depends_on:

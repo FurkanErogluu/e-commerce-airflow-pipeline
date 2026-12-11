@@ -86,7 +86,7 @@ def check_and_alert():
             }
             #requests kutuphanesi, python dictionarysini otomatik JSON formatina ceviriyor(json.dumps(payload) yazilmasina gerek kalmaz)) 
             response = requests.post(url, json=payload)
-            res_data = response.json()
+            res_data = response.json() # === json.loads(response.text) 
             #res_data dictionary formatinda oluyor ve res_data.get("ok") ile res_data["result"]["message_id"] sonuclarina ulasilabiliyor
 
             
