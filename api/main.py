@@ -17,10 +17,17 @@ app.add_middleware(
 DB_CONFIG = {
     'dbname': 'airflow', 'user': 'airflow', 'password': 'airflow',
     'host': 'postgres', 'port': '5432'
-}
+} #burada portun 5432 olmasi gerekiyor cunku benim postrgre docker containerim icinde 5432 portunu expose ettim. MACimde ise port 5433 ama bu sadece dbeaver icin
 
 def get_db_connection():
     return psycopg2.connect(**DB_CONFIG)
+
+
+def get_simulation_date(cursor):
+    # Airflow Variable'lari ayni postgresteki "variable" tablosunda tutuluyor, dashboard da bu tarihi baz almali
+    cursor.execute("SELECT val FROM variable WHERE key = 'SIMULASYON_TARIHI';")
+    row = cursor.fetchone()
+    return row["val"] if row else "2010-12-01"
 
 
 @app.get("/api/dashboard/latest")
@@ -36,20 +43,24 @@ def get_latest_dashboard_data():
                 a.risk_analysis, a.urgent_action, a.hidden_opportunity
             FROM daily_kpi k 
             LEFT JOIN ai_insights a ON k.target_date = a.target_date
-            ORDER BY k.target_date DESC
-            LIMIT 1;
+            WHERE k.target_date = %s;
         """
 
-        cursor.execute(query)
+        cursor.execute(query, (get_simulation_date(cursor),))
         result = cursor.fetchone()
 
         if not result:
             raise HTTPException(status_code=404, detail="Henuz veri tabaninda islenmis bir veri yok.")
+        
+        return result #fastapi sozlugu otomatik jsona ceviriyormus !!!!
 
-        return result
+    #Bu sekilde yakaladigi hatayi tekrardan 500 olarak degistirmesinin onune gectik!
+    except HTTPException:
+        raise
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))  #bu sekilde exception yazimi yapilabiliyor:
+
     finally:
         if 'cursor' in locals(): cursor.close()
         if 'conn' in locals(): conn.close()
@@ -68,13 +79,14 @@ def get_historical_data():
             SELECT target_date, total_revenue, total_orders 
             FROM (
                 SELECT target_date, total_revenue, total_orders 
-                FROM daily_kpi 
-                ORDER BY target_date DESC 
+                FROM daily_kpi
+                WHERE target_date <= %s
+                ORDER BY target_date DESC
                 LIMIT 14
             ) AS subquery
             ORDER BY target_date ASC;
         """
-        cursor.execute(query)
+        cursor.execute(query, (get_simulation_date(cursor),)) #execute ikinci parametre olarak tuple ya da liste bekliyor, eger virgul eklemezsen duz string oluyor ve psycopg2 de onu harf harf okumaya calisir ornek "2010-12-15" için 10 parametre var ama sorguda 1 tane %s var. 
         results = cursor.fetchall()
 
         if not results:
@@ -82,8 +94,12 @@ def get_historical_data():
 
         return results
 
+    except HTTPException:
+        raise
+    
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=str(e))  
+    
     finally:
         if 'cursor' in locals(): cursor.close()
         if 'conn' in locals(): conn.close()
