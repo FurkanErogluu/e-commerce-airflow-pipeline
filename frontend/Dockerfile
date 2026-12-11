@@ -7,5 +7,5 @@ COPY index.html /usr/share/nginx/html/index.html
 # İnternet portu
 EXPOSE 80
 
-# Nginx'i arka planda çalıştır
+# Nginx'i baslat ve acik kal komutu
 CMD ["nginx", "-g", "daemon off;"]

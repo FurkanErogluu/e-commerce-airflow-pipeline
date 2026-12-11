@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
+    <!-- SAYFA HAZIRLIK(turkce karakterler duzgun gorunsun ve telefonda duzgun olceklensin, title: tarayici sekmesindeki yazinin nasil olacagini soyluyor) -->
+<head>  
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <title>DataOps B.I. - Mega Dashboard</title>
@@ -43,7 +44,7 @@
         </header>
 
         <div class="page-wrapper">
-            <!-- SAYFA BAŞLIĞI VE YENİLE BUTONU -->
+            <!-- SAYFA BAŞLIĞI VE YENİLE BUTONU (Yenile butonu sonucta sayfayi bastan calistiriyor)-->
             <div class="page-header d-print-none mt-3">
                 <div class="container-xl">
                     <div class="row g-2 align-items-center">
@@ -218,7 +219,7 @@
 
             const pBody = document.getElementById('productsBody');
             pBody.innerHTML = ''; /* Bu kisimda eski tarihe ait tablonun icini bosaltmis oluyoruz diger turlu altina yazar      */
-            (data.top_products || []).forEach(u => {       /* datadan gelen top_products listesinin icinde don eger liste bossa [] bas     */
+            (data.top_products || []).forEach(u => {       /* datadan gelen top_products listesinin icinde don eger liste bossa [] bas, HER URUN ICIN TABLOYA <tr> table row satiri ekliyor.     */
                 pBody.innerHTML += `<tr>
                     <td class="fw-medium text-truncate" style="max-width: 250px;">${u.Description}</td>
                     <td class="text-center text-muted">${formatNum(u.Satis_Adedi)}</td>
@@ -316,8 +317,9 @@
                 }
             });
         }
-
-        window.onload = fetchAllData;
+        
+        window.onload = fetchAllData;    
     </script>
 </body>
 </html>
+<!-- window.onload = fetchAllData;          SAYFA ACILINCA HER SEY BURADA BASLIYOR -->
